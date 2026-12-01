@@ -81,3 +81,18 @@ class GroupExpenseSerializer(serializers.ModelSerializer):
     class Meta:
         model = GroupExpense
         fields = ['id', 'group', 'title', 'amount', 'paid_by', 'paid_on', 'notes', 'shares']
+
+
+class MonthlySummaryQuerySerializer(serializers.Serializer):
+    year = serializers.IntegerField(required=False, min_value=1, max_value=9999)
+    month = serializers.IntegerField(required=False, min_value=1, max_value=12)
+
+
+class MonthlySummarySerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    month = serializers.IntegerField()
+    opening_balance = serializers.DecimalField(max_digits=14, decimal_places=2)
+    monthly_credit = serializers.DecimalField(max_digits=14, decimal_places=2)
+    monthly_debit = serializers.DecimalField(max_digits=14, decimal_places=2)
+    monthly_net = serializers.DecimalField(max_digits=14, decimal_places=2)
+    closing_balance = serializers.DecimalField(max_digits=14, decimal_places=2)

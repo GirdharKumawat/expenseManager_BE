@@ -16,6 +16,8 @@ urlpatterns = [
     path('api/add/expenses/bulk/', views.bulkAddExpenses),
     path('api/transactions/sync', views.syncTransactions),
     path('api/transactions/sync/', views.syncTransactions),
+    path('api/transactions/monthly-summary', views.getMonthlySummary),
+    path('api/transactions/monthly-summary/', views.getMonthlySummary),
     path('api/parse-statement/', views.parseStatement),
     path('api/get/expenses/', views.getExpenses),
     path('api/get/expenses/<str:pk>/', views.getExpenses),

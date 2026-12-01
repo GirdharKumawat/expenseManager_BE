@@ -14,10 +14,13 @@ from .serializers import (
     ExpenseGroupSerializer,
     GroupExpenseShareSerializer,
     TransactionSyncItemSerializer,
+    MonthlySummaryQuerySerializer,
+    MonthlySummarySerializer,
 )
-from django.utils.timezone import now
+from django.utils.timezone import localdate, now
 from account.authentication import CookieJWTAuthentication
 from .group_summary import build_group_summary, get_group_detail
+from .monthly_summary import get_monthly_balance_summary
 BASE_URL = os.getenv('BASE_URL', '')
 
 
@@ -35,6 +38,7 @@ def getRoutes(request):
         'Add Expense': BASE_URL + 'api/add/expense',
         'Bulk Add Expenses': BASE_URL + 'api/add/expenses/bulk',
         'Sync Transactions': BASE_URL + 'api/transactions/sync',
+        'Monthly Summary': BASE_URL + 'api/transactions/monthly-summary',
         'Get Expenses': BASE_URL + 'api/get/expenses/pk',
         'Get Expenses By Category': BASE_URL + 'api/get/expenses/category',
         'Delete Expense': BASE_URL + 'api/delete/expense/pk',
@@ -309,6 +313,27 @@ def getExpenses(request, pk=""):
     data = serializer.data
 
     return Response({"data": data}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@authentication_classes([CookieJWTAuthentication, JWTAuthentication])
+@permission_classes([IsAuthenticated])
+def getMonthlySummary(request):
+    """
+    Retrieve dynamic monthly carry-forward balances for the authenticated user.
+    Accepts optional `year` and `month` query parameters (defaulting to current local year/month).
+    """
+    query_serializer = MonthlySummaryQuerySerializer(data=request.query_params)
+    if not query_serializer.is_valid():
+        return Response({'error': query_serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+    today = localdate()
+    year = query_serializer.validated_data.get('year', today.year)
+    month = query_serializer.validated_data.get('month', today.month)
+
+    summary = get_monthly_balance_summary(request.user, year=year, month=month)
+    serializer = MonthlySummarySerializer(summary)
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
  
 

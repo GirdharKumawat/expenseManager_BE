@@ -38,6 +38,11 @@ class Expense(models.Model):
     paymentType = models.CharField(max_length=100, choices=paymentType_CHOICES)  # Use choices here
     transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPE_CHOICES, default='DEBIT')
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'date'], name='base_expens_user_date_idx'),
+        ]
+
     def __str__(self):
         return f"{self.transaction_type} - {self.category} - {self.amount}"
     
